@@ -156,6 +156,7 @@
       justify-content: center;
       overflow: hidden;
       background: var(--ivory);
+      cursor: pointer;
       transition: opacity 0.85s ease, visibility 0.85s ease;
     }
 
@@ -1407,7 +1408,10 @@
       const envBlur = document.getElementById("envelope-bg-blur");
       if (envBlur) envBlur.style.backgroundImage = 'url("' + LANDING_BG_IMAGE + '")';
 
-      document.getElementById("seal-btn").addEventListener("click", () => {
+      let envelopeOpening = false;
+      function openEnvelope() {
+        if (envelopeOpening) return;
+        envelopeOpening = true;
         tryEnterFullscreen();
         if (state.musicEnabled) {
           musicToggleBtn.classList.remove("hidden");
@@ -1430,7 +1434,13 @@
           if (welcomeCard) welcomeCard.classList.add("visible");
           window.scrollTo({ top: 0, behavior: "smooth" });
         }, 1250);
-      });
+      }
+
+      const sealBtn = document.getElementById("seal-btn");
+      if (sealBtn) sealBtn.addEventListener("click", openEnvelope);
+      if (envelopeOverlay) {
+        envelopeOverlay.addEventListener("click", openEnvelope);
+      }
 
       /* Scroll Reveal + Calendar Heart Trigger */
       if ("IntersectionObserver" in window) {
