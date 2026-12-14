@@ -37,7 +37,6 @@
 
     html {
       scroll-behavior: smooth;
-      scroll-snap-type: y proximity;
     }
 
     html:fullscreen,
@@ -376,7 +375,7 @@
     .invite-page {
       position: relative;
       min-height: 100vh;
-      min-height: 100dvh;
+      min-height: 100svh;
       padding: calc(28px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
       display: flex;
       align-items: center;
@@ -384,7 +383,6 @@
       background-size: cover;
       background-position: center;
       border-bottom: 1px solid rgba(184, 147, 74, 0.28);
-      scroll-snap-align: start;
       overflow: hidden;
     }
 
@@ -412,9 +410,7 @@
 
     #page-welcome .page-card {
       z-index: 2;
-      background: rgba(255, 252, 246, 0.86);
-      -webkit-backdrop-filter: blur(4px);
-      backdrop-filter: blur(4px);
+      background: rgba(255, 252, 246, 0.92);
     }
 
     .page-card {
@@ -428,6 +424,7 @@
       z-index: 2;
       opacity: 0;
       transform: translateY(42px) scale(0.95);
+      will-change: transform, opacity;
       transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -1676,11 +1673,33 @@
             wCtx.fill();
             wCtx.restore();
           }
-          wRaf = requestAnimationFrame(drawPetals);
+          if (isSectionVisible) {
+            wRaf = requestAnimationFrame(drawPetals);
+          } else {
+            wRaf = null;
+          }
         }
 
-        if (wRaf) cancelAnimationFrame(wRaf);
-        drawPetals();
+        let isSectionVisible = true;
+        if ("IntersectionObserver" in window) {
+          const pObs = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                isSectionVisible = entry.isIntersecting;
+                if (isSectionVisible && !wRaf) {
+                  wRaf = requestAnimationFrame(drawPetals);
+                } else if (!isSectionVisible && wRaf) {
+                  cancelAnimationFrame(wRaf);
+                  wRaf = null;
+                }
+              });
+            },
+            { threshold: 0.01 }
+          );
+          pObs.observe(wSection);
+        } else {
+          drawPetals();
+        }
       }
 
       initPagePetals("welcome-petals-canvas", "page-welcome");
